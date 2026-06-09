@@ -23,3 +23,14 @@ own. If the second statement fails, the first one stays done. Write these files 
 they can safely run again.
 
 Added in March for a one-off backfill. Nothing in the repo uses it right now.
+
+## Down files
+
+`NNN_name.down.sql` undoes `NNN_name.sql` (see `003_courier_scans.down.sql`).
+The runner never applies down files on the way up. Apply one with:
+
+```
+python -m dispatch.migrate --down NNN_name
+```
+
+The same header rule applies to down files.

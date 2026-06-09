@@ -2,6 +2,8 @@
 
     python -m dispatch.migrate                      # apply pending files
     python -m dispatch.migrate --test               # same, on dispatch_test
+    python -m dispatch.migrate --only 004_sync_index  # re-apply one file (staging rehearsals only)
+    python -m dispatch.migrate --down 004_sync_index  # apply 004_sync_index.down.sql
 
 Each file runs through psql inside the db container, wrapped in one transaction,
 unless its first line is the no-transaction header. Without docker (CI box) it
@@ -69,6 +71,13 @@ def _run(url, file, version, applied=True):
     print(f"{'applied' if applied else 'rolled back'} {file.name} in {time.perf_counter() - t0:.2f} s", flush=True)
 
 
+def _find(name):
+    matches = [f for f in up_files() if f.stem == name or f.stem.startswith(name + "_")]
+    if len(matches) != 1:
+        sys.exit(f"no single migration matches {name!r}")
+    return matches[0]
+
+
 def main(argv):
     url = config.TEST_DATABASE_URL if "--test" in argv else config.DATABASE_URL
     with psycopg.connect(url, autocommit=True) as conn:
@@ -77,6 +86,18 @@ def main(argv):
             " version text PRIMARY KEY, applied_at timestamptz DEFAULT now())"
         )
         done = {r[0] for r in conn.execute("SELECT version FROM schema_migrations")}
+
+    if "--only" in argv:
+        f = _find(argv[argv.index("--only") + 1])
+        _run(url, f, f.stem)
+        return
+    if "--down" in argv:
+        f = _find(argv[argv.index("--down") + 1])
+        down = f.with_name(f.stem + ".down.sql")
+        if not down.exists():
+            sys.exit(f"{down.name} not found")
+        _run(url, down, f.stem, applied=False)
+        return
 
     for f in up_files():
         if f.stem not in done:
