@@ -16,8 +16,12 @@ services:
       - dispatch_pgdata:/var/lib/postgresql/data
       - ./migrations:/migrations:ro
       - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    # lock-wait logging, same as production since the scanner outage in June:
+    # any session blocked longer than deadlock_timeout gets a "still waiting for ..." line
     command: >
       postgres
+      -c log_lock_waits=on
+      -c deadlock_timeout=100ms
       -c max_connections=100
     # over TCP on purpose: during first-start init the server only listens on the socket
     healthcheck:
