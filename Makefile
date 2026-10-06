@@ -5,7 +5,7 @@ SQL ?=
 ROWS ?=
 PSQL ?= docker compose exec -T db psql -U dispatch -d dispatch
 
-.PHONY: up down restore migrate api trial trial-down test
+.PHONY: up down restore migrate api trial trial-down sync test
 
 # returns once Postgres is healthy
 up:
@@ -33,6 +33,9 @@ trial:
 # make trial-down M=004   (apply migrations/004_*.down.sql under the same load)
 trial-down:
 	python scripts/rollout_trial.py $(M) --down
+
+sync:
+	python scripts/partner_sync.py
 
 test:
 	pytest -q

@@ -17,3 +17,4 @@ Settings live in `.env` (no secrets).
 
 - Migrations and the no-transaction header: `docs/migrations.md`
 - Rehearsing a migration under write load before production: `docs/rollout-trials.md`
+- Partner sync check: `make sync` (API must be running)
