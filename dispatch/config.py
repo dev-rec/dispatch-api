@@ -27,4 +27,7 @@ TEST_DATABASE_URL = os.environ.get(
 
 PAGE_SIZE = int(os.environ.get("PAGE_SIZE", "500"))
 
+# offset | keyset (see dispatch/sync.py)
+SYNC_CURSOR = os.environ.get("SYNC_CURSOR", "offset")
+
 POOL_MAX = int(os.environ.get("POOL_MAX", "10"))

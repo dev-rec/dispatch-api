@@ -13,7 +13,8 @@ make api                                 # or the "Dispatch API" run configurati
 make test
 ```
 
-Settings live in `.env` (no secrets).
+Settings live in `.env` (no secrets). `SYNC_CURSOR` picks the partner sync paging,
+see `dispatch/sync.py`.
 
 - Migrations and the no-transaction header: `docs/migrations.md`
 - Rehearsing a migration under write load before production: `docs/rollout-trials.md`

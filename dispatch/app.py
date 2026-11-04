@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 from urllib.parse import urlencode
 
 from fastapi import FastAPI, HTTPException
@@ -11,7 +12,7 @@ app = FastAPI(title="Corran Freight dispatch API")
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    return {"ok": True, "sync_cursor": config.SYNC_CURSOR}
 
 
 class Scan(BaseModel):
@@ -34,10 +35,23 @@ def _link(since, **params):
 
 
 @app.get("/v1/shipments/changes")
-def shipment_changes(since: datetime, page: int = 1):
+def shipment_changes(since: datetime, page: int = 1, cursor: Optional[str] = None):
     size = config.PAGE_SIZE
     with db.connection() as conn:
-        rows = sync.offset_page(conn, since, page, size)
+        if config.SYNC_CURSOR == "keyset" and (cursor or page == 1):
+            after = sync.decode_cursor(cursor) if cursor else (since, 0)
+            rows = sync.keyset_page(conn, after[0], after[1], size)
+            nxt = sync.encode_cursor(rows[-1]["updated_at"], rows[-1]["id"]) if len(rows) == size else None
+            return {
+                "mode": "keyset",
+                "data": rows,
+                "next_cursor": nxt,
+                "next": _link(since, cursor=nxt) if nxt else None,
+            }
+        if config.SYNC_CURSOR == "keyset":
+            rows = sync.stable_offset_page(conn, since, page, size)
+        else:
+            rows = sync.offset_page(conn, since, page, size)
         return {
             "mode": "offset",
             "data": rows,
