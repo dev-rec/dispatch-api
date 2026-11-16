@@ -34,3 +34,9 @@ python -m dispatch.migrate --down NNN_name
 ```
 
 The same header rule applies to down files.
+
+## Re-applying one file on staging
+
+`python -m dispatch.migrate --only NNN_name` runs one file again even if it is
+recorded. It exists for staging rehearsals (`docs/rollout-trials.md`); never use it
+against production.
