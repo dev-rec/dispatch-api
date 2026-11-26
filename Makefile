@@ -1,11 +1,12 @@
 # Corran Freight dispatch API
 M ?= none
+L ?= -
 SQL ?=
 # optional: override the staging row count, e.g. make restore SQL=... ROWS=3000000
 ROWS ?=
 PSQL ?= docker compose exec -T db psql -U dispatch -d dispatch
 
-.PHONY: up down restore migrate api trial trial-down reset-staging sync test
+.PHONY: up down restore migrate api trial trial-down reset-staging sync replay reconcile-hold backfill test
 
 # returns once Postgres is healthy
 up:
@@ -40,6 +41,19 @@ reset-staging:
 
 sync:
 	python scripts/partner_sync.py
+
+# two nights of Larkspan's sync with the IBD-RING close running, see docs/partner-sync.md
+# make replay L=baseline   (L is just a label for the row in replay-runs.csv)
+replay:
+	python scripts/replay_night.py $(L)
+
+# keep the IBD-RING close open for 45 s, to look at it from pgAdmin and the db log
+reconcile-hold:
+	python scripts/replay_night.py --hold 45
+
+# one read-only pull for Larkspan from the window of the last stale replay
+backfill:
+	python scripts/replay_night.py --backfill
 
 test:
 	pytest -q

@@ -19,3 +19,4 @@ see `dispatch/sync.py`.
 - Migrations and the no-transaction header: `docs/migrations.md`
 - Rehearsing a migration under write load before production: `docs/rollout-trials.md`
 - Partner sync check: `make sync` (API must be running)
+- Larkspan's contract and the two-night replay: `docs/partner-sync.md`
