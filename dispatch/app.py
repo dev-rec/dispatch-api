@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
 from urllib.parse import urlencode
 
@@ -39,7 +39,7 @@ def shipment_changes(since: datetime, page: int = 1, cursor: Optional[str] = Non
     size = config.PAGE_SIZE
     with db.connection() as conn:
         if config.SYNC_CURSOR == "keyset" and (cursor or page == 1):
-            after = sync.decode_cursor(cursor) if cursor else (since, 0)
+            after = sync.decode_cursor(cursor) if cursor else (since - timedelta(seconds=config.SYNC_OVERLAP_SECONDS), 0)
             rows = sync.keyset_page(conn, after[0], after[1], size)
             nxt = sync.encode_cursor(rows[-1]["updated_at"], rows[-1]["id"]) if len(rows) == size else None
             return {

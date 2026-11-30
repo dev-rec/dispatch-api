@@ -3,7 +3,7 @@ from datetime import datetime
 from fastapi.testclient import TestClient
 
 from dispatch import app as app_module
-from dispatch import config, sync
+from dispatch import config,reconcile, sync
 
 SINCE = datetime.fromisoformat("2026-11-25T18:00:00+01:00")
 
@@ -61,3 +61,7 @@ def test_scan_updates_shipment(db):
     assert r.status_code == 200
     row = db.execute("SELECT status, scan_count FROM shipments WHERE id = 7").fetchone()
     assert row == {"status": "in_transit", "scan_count": 1}
+
+
+def test_overlap_covers_the_reconcile_deadline():
+    assert config.SYNC_OVERLAP_SECONDS >=2 * reconcile.TIMEOUT_S

@@ -29,5 +29,6 @@ PAGE_SIZE = int(os.environ.get("PAGE_SIZE", "500"))
 
 # offset | keyset (see dispatch/sync.py)
 SYNC_CURSOR = os.environ.get("SYNC_CURSOR", "offset")
+SYNC_OVERLAP_SECONDS= int(os.environ.get("SYNC_OVERLAP_SECONDS", "0"))
 
 POOL_MAX = int(os.environ.get("POOL_MAX", "10"))
