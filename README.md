@@ -20,3 +20,4 @@ see `dispatch/sync.py`.
 - Rehearsing a migration under write load before production: `docs/rollout-trials.md`
 - Partner sync check: `make sync` (API must be running)
 - Larkspan's contract and the two-night replay: `docs/partner-sync.md`
+- Merge gate (draft, CR-2026-0430): `make gate`, the same checks CI runs, see `scripts/gate.py`

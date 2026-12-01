@@ -6,3 +6,4 @@ __pycache__/
 rollout-trials.csv
 replay-runs.csv
 replay-partner-copy.json
+gate-runs.csv

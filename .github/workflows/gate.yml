@@ -1,0 +1,32 @@
+# Merge gate for dispatch-api (CR-2026-0430). Same checks as `make gate` on a laptop.
+# Draft: lint + rollout trial for migration changes. See scripts/gate.py.
+name: gate
+
+on:
+  pull_request:
+    paths:
+      - "migrations/**"
+  push:
+    branches: [main]
+    paths:
+      - "migrations/**"
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # lock timings are noisy on shared runners, don't block merges on them yet
+    continue-on-error: true
+    env:
+      # the full staging copy is too slow for CI
+      ROWS: "200000"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: make up
+      - run: make gate

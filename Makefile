@@ -6,7 +6,7 @@ SQL ?=
 ROWS ?=
 PSQL ?= docker compose exec -T db psql -U dispatch -d dispatch
 
-.PHONY: up down restore migrate api trial trial-down reset-staging sync replay reconcile-hold backfill test
+.PHONY: up down restore migrate api trial trial-down reset-staging sync replay reconcile-hold backfill gate test
 
 # returns once Postgres is healthy
 up:
@@ -54,6 +54,11 @@ reconcile-hold:
 # one read-only pull for Larkspan from the window of the last stale replay
 backfill:
 	python scripts/replay_night.py --backfill
+
+# merge gate, the same checks CI runs: scripts/gate.py, .github/workflows/gate.yml
+# make gate   or   ROWS=200000 make gate   (the size CI restores)
+gate:
+	python scripts/gate.py
 
 test:
 	pytest -q
