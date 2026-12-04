@@ -33,7 +33,9 @@ PY = sys.executable
 # "trial" swaps the file in for the migration with the same number and runs the rollout trial;
 # "replay" runs the two-night replay with that setting. Every canary must come out FAIL.
 CANARIES = [
-    # TODO: our known-bad changes. The gate must fail on each one.
+    ("trial", "645b285:migration/004_sync_index.sql"),
+    ("trial", "canaries/004_if_not_exists.sql"),
+    ("replay", "SYNC_OVERLAP_SECONDS=0"),
 ]
 
 
