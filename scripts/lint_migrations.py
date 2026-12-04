@@ -14,6 +14,8 @@ from pathlib import Path
 RULES = [
     (r"\bCREATE\s+(UNIQUE\s+)?INDEX\s+(?!\s|CONCURRENTLY)", "plain CREATE INDEX blocks writes for the whole build: use CONCURRENTLY in a no-transaction file"),
     (r"\bDROP\s+INDEX\s+(?!\s|CONCURRENTLY)", "plain DROP INDEX waits for an exclusive lock: use DROP INDEX CONCURRENTLY"),
+    (r"CONCURRENTLY\s+IF\s+NOT\s+EXISTS", "IF NOT EXISTS silently skips an invalid index"),
+    (r"\A(?!-- migrate: no-transaction).*CONCURRENTLY", "CONCURRENTLY needs the header")
 ]
 
 
